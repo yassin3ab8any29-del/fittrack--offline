@@ -1,4 +1,6 @@
 const KEY='fittrack-offline-v1';
+const THEME_KEY='fittrack-theme-v1';
+function applyTheme(theme){const allowed=['default','midnight','ocean','light','sunset','lavender','studio'];const t=allowed.includes(theme)?theme:'default';document.body.dataset.theme=t==='default'?'':t;const picker=document.getElementById('themeSelect');if(picker)picker.value=t;localStorage.setItem(THEME_KEY,t)}
 let db=loadDB(), monthCursor=new Date(); monthCursor.setDate(1);
 const $=id=>document.getElementById(id);
 function loadDB(){try{return JSON.parse(localStorage.getItem(KEY))||{workouts:[],routines:[]}}catch{return {workouts:[],routines:[]}}}
@@ -33,6 +35,8 @@ function renderRoutines(){$('routineList').innerHTML=db.routines.length?db.routi
 $('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='fittrack-backup-'+dateToday()+'.json';a.click();URL.revokeObjectURL(url)};
 $('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x.workouts)||!Array.isArray(x.routines))throw Error();if(confirm('Replace current app data with this backup?')){db=x;save();alert('Backup imported.')}}catch{alert('That file does not look like a FitTrack backup.')}e.target.value=''};
 $('clearBtn').onclick=()=>{if(confirm('Permanently delete all FitTrack workouts and routines on this device? Export a backup first if needed.')){db={workouts:[],routines:[]};save()}};
+$('themeSelect').addEventListener('change',e=>applyTheme(e.target.value));
+applyTheme(localStorage.getItem(THEME_KEY)||'default');
 if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 window.addEventListener('online',()=>{$('offlineState').textContent='Online'});window.addEventListener('offline',()=>{$('offlineState').textContent='Offline'});$('offlineState').textContent=navigator.onLine?'Online':'Offline';
 renderAll();

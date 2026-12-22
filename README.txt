@@ -5,6 +5,7 @@ Files:
 - app.js: workout logging, charts, calendar, routines, backup/restore
 - manifest.webmanifest and icon.svg: installable app metadata
 - sw.js: offline app-shell cache
+- Themes: Forest, Midnight, Ocean, Light, Sunset, and Lavender (select in Data tab)
 
 IMPORTANT:
 This is a Progressive Web App (PWA). For install support and service-worker offline caching,

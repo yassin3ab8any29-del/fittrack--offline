@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#14251f">
+<meta name="theme-color" content="#000000">
 <meta name="description" content="A private, offline workout tracker.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -33,6 +33,26 @@ canvas{width:100%;height:210px;display:block;background:#111d17;border-radius:12
 footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 @media(min-width:650px){.stats{grid-template-columns:repeat(4,1fr)}main{padding-left:20px;padding-right:20px}.tabs{top:84px}}
 </style>
+<style id="themeStyles">
+body[data-theme="midnight"]{--bg:#10131f;--panel:#1a2031;--panel2:#252d43;--text:#f3f4ff;--muted:#aab2ce;--line:#39435f;--accent:#b8a7ff;--accentText:#17122d}
+body[data-theme="ocean"]{--bg:#071a24;--panel:#102b38;--panel2:#183b4b;--text:#effaff;--muted:#a6c4d0;--line:#285064;--accent:#64d9e8;--accentText:#06232a}
+body[data-theme="light"]{color-scheme:light;--bg:#f3f6f4;--panel:#ffffff;--panel2:#e8efeb;--text:#17231c;--muted:#63746a;--line:#d2ded6;--accent:#247b4a;--accentText:#ffffff}
+body[data-theme="sunset"]{--bg:#21151b;--panel:#32202a;--panel2:#472b35;--text:#fff3ed;--muted:#d6b4ac;--line:#62404a;--accent:#ffb17a;--accentText:#32180f}
+body[data-theme="lavender"]{--bg:#1b1725;--panel:#292238;--panel2:#39304b;--text:#f8f2ff;--muted:#c2b4d2;--line:#514365;--accent:#e0b7ff;--accentText:#2a1539}
+body[data-theme="studio"]{color-scheme:dark;--bg:#000000;--panel:#000000;--panel2:#090909;--text:#ffffff;--muted:#b8b8b8;--line:#f0f0f0;--accent:#ffffff;--accentText:#000000}
+body[data-theme="studio"] header{background:#000000;border-bottom:1px solid #fff}
+body[data-theme="studio"] .panel{border:1.5px solid #fff;border-radius:5px;box-shadow:5px 5px 0 #fff}
+body[data-theme="studio"] .stat{border:1px solid #777;border-radius:16px}
+body[data-theme="studio"] .tab{border-radius:999px}
+body[data-theme="studio"] .tab[aria-selected=true]{background:#fff;color:#000}
+body[data-theme="studio"] button.primary{background:#fff;color:#000}
+body[data-theme="studio"] input,body[data-theme="studio"] select,body[data-theme="studio"] textarea{background:#050505;color:#fff;border:1px solid #777}
+body[data-theme="studio"] .pill{background:#202020;color:#fff}
+body[data-theme="studio"] .day{border:1px solid #555;background:#050505}
+body[data-theme="studio"] .day.active{background:#fff;color:#000}
+body[data-theme="studio"] canvas{background:#050505}
+</style>
+
 </head>
 <body>
 <header><div class="head"><div class="brand"><div class="logo">↗</div><div><h1>FitTrack</h1><p>YOUR TRAINING, YOUR DATA — OFFLINE</p></div></div><span class="pill" id="offlineState">Offline-ready</span></div></header>
@@ -92,6 +112,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 </section>
 
 <section id="data" class="hidden">
+<div class="panel"><h2>Appearance & themes</h2><p class="muted small">Choose a look for FitTrack. Your selection is saved on this device.</p><div class="field"><label for="themeSelect">App theme</label><select id="themeSelect"><option value="default">Forest green (default)</option><option value="midnight">Midnight purple</option><option value="ocean">Ocean blue</option><option value="light">Clean light</option><option value="sunset">Sunset</option><option value="lavender">Lavender</option><option value="studio">Studio black (high-contrast)</option></select></div><div class="grid"><div class="routine" style="background:#19251f;color:#f1f6f2"><strong>Forest</strong><span class="small"> Deep green</span></div><div class="routine" style="background:#10131f;color:#f3f4ff"><strong>Midnight</strong><span class="small"> Purple accent</span></div><div class="routine" style="background:#071a24;color:#effaff"><strong>Ocean</strong><span class="small"> Cool blue</span></div><div class="routine" style="background:#f3f6f4;color:#17231c"><strong>Light</strong><span class="small"> Bright & clean</span></div><div class="routine" style="background:#21151b;color:#fff3ed"><strong>Sunset</strong><span class="small"> Warm orange</span></div><div class="routine" style="background:#1b1725;color:#f8f2ff"><strong>Lavender</strong><span class="small"> Soft purple</span></div><div class="routine" style="background:#000;color:#fff;border:1px solid #fff"><strong>Studio Black</strong><span class="small"> White outlines, monochrome</span></div></div></div>
 <div class="panel"><h2>Your data stays on this device</h2><p class="muted">Workout logs and routines are stored in this browser on your phone. They are not uploaded to an account.</p><div class="actions"><button class="primary" id="exportBtn">Export backup (.json)</button><button id="importBtn">Import backup</button><input id="importFile" type="file" accept="application/json,.json" class="hidden"></div><p class="small muted">Export a backup regularly, especially before clearing browser data or changing phones.</p></div>
 <div class="panel"><h2>Privacy and reset</h2><p class="muted">Deleting browser/site data can erase your logs. Keep a backup if you want to preserve them.</p><button class="danger ghost" id="clearBtn">Delete all app data</button></div>
 <div class="panel"><h2>Install on your phone</h2><p class="muted">Open the app's secure hosted address once, then use your browser menu and choose <b>Add to Home Screen</b> or <b>Install app</b>. After the first load, the app shell works offline. Keep your data backed up separately.</p></div>
