@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14251f">
+<meta name="description" content="A private, offline workout tracker.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>FitTrack Offline</title>
+<style>
+:root{color-scheme:dark;--bg:#101915;--panel:#19251f;--panel2:#202f28;--text:#f1f6f2;--muted:#a9b8ae;--line:#304238;--accent:#9be2b2;--accentText:#10251a;--danger:#ffaaa5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px 18px 14px;background:linear-gradient(135deg,#19372a,#14251f);position:sticky;top:0;z-index:3;border-bottom:1px solid var(--line)}
+.head{max-width:850px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:13px;background:var(--accent);color:var(--accentText);display:grid;place-items:center;font-size:23px;font-weight:900}
+h1{font-size:20px;margin:0}header p{margin:2px 0 0;color:var(--muted);font-size:12px}
+main{max-width:850px;margin:auto;padding:16px 14px 100px}.tabs{display:flex;gap:7px;overflow:auto;padding:4px 0 14px;position:sticky;top:84px;background:var(--bg);z-index:2}
+button,.tab{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:12px;padding:10px 13px;font:inherit;cursor:pointer}
+button.primary{background:var(--accent);color:var(--accentText);border-color:var(--accent);font-weight:750}
+button.ghost{background:transparent}button.danger{color:var(--danger)}button:disabled{opacity:.45;cursor:not-allowed}
+.tab[aria-selected=true]{background:var(--accent);color:var(--accentText);border-color:var(--accent);font-weight:750}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px;margin:0 0 14px}
+h2{font-size:18px;margin:0 0 13px}h3{font-size:15px;margin:0 0 8px}.muted{color:var(--muted)}.small{font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:14px}
+.stat{background:var(--panel2);border-radius:13px;padding:13px}.stat b{display:block;font-size:25px;color:var(--accent);font-variant-numeric:tabular-nums}.stat span{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{display:block;font-size:13px;color:var(--muted);margin:0 0 5px}input,select,textarea{width:100%;background:#101a15;border:1px solid var(--line);border-radius:10px;padding:11px;color:var(--text);font:inherit;min-width:0}
+textarea{resize:vertical;min-height:70px}.field{margin-bottom:12px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.entry{border-top:1px solid var(--line);padding:12px 0}.entry:first-child{border-top:0}.entrytop{display:flex;justify-content:space-between;gap:10px;align-items:start}.entry strong{display:block}.pill{display:inline-block;border-radius:99px;background:var(--panel2);padding:3px 8px;color:var(--muted);font-size:11px}
+canvas{width:100%;height:210px;display:block;background:#111d17;border-radius:12px}
+.hidden{display:none!important}.empty{padding:25px 10px;text-align:center;color:var(--muted)}.routine{border:1px solid var(--line);padding:12px;border-radius:12px;margin:8px 0}
+.daygrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}.day{padding:8px 0;border-radius:8px;background:var(--panel2);font-size:12px}.day.active{background:var(--accent);color:var(--accentText);font-weight:800}.dayname{color:var(--muted);font-size:11px;padding:5px 0}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
+@media(min-width:650px){.stats{grid-template-columns:repeat(4,1fr)}main{padding-left:20px;padding-right:20px}.tabs{top:84px}}
+</style>
+</head>
+<body>
+<header><div class="head"><div class="brand"><div class="logo">↗</div><div><h1>FitTrack</h1><p>YOUR TRAINING, YOUR DATA — OFFLINE</p></div></div><span class="pill" id="offlineState">Offline-ready</span></div></header>
+<main>
+<nav class="tabs" aria-label="Main navigation">
+<button class="tab" data-tab="dashboard" aria-selected="true">Overview</button>
+<button class="tab" data-tab="log" aria-selected="false">Log workout</button>
+<button class="tab" data-tab="progress" aria-selected="false">Progress</button>
+<button class="tab" data-tab="calendar" aria-selected="false">Calendar</button>
+<button class="tab" data-tab="routines" aria-selected="false">Routines</button>
+<button class="tab" data-tab="data" aria-selected="false">Data</button>
+</nav>
+
+<section id="dashboard">
+<div class="stats">
+<div class="stat"><b id="workoutCount">0</b><span>Workouts logged</span></div>
+<div class="stat"><b id="exerciseCount">0</b><span>Exercises tracked</span></div>
+<div class="stat"><b id="setCount">0</b><span>Total sets</span></div>
+<div class="stat"><b id="weekCount">0</b><span>Sessions this week</span></div>
+</div>
+<div class="panel"><h2>Recent workouts</h2><div id="recentList" class="empty">No workouts yet. Log your first session.</div></div>
+<div class="panel"><h2>Personal records</h2><div id="recordList" class="empty">Records appear as you log workouts with weights.</div></div>
+</section>
+
+<section id="log" class="hidden">
+<div class="panel"><h2>Log a workout</h2>
+<form id="workoutForm">
+<div class="field"><label for="date">Date</label><input id="date" type="date" required></div>
+<div class="field"><label for="exercise">Exercise</label><input id="exercise" list="exerciseSuggestions" placeholder="e.g. Squat, push-ups, running" required><datalist id="exerciseSuggestions"></datalist></div>
+<div class="grid">
+<div class="field"><label for="sets">Sets</label><input id="sets" type="number" min="1" max="100" step="1" value="3" required></div>
+<div class="field"><label for="reps">Reps per set</label><input id="reps" type="number" min="1" max="1000" step="1" value="10" required></div>
+</div>
+<div class="grid">
+<div class="field"><label for="weight">Weight (kg, optional)</label><input id="weight" type="number" min="0" max="10000" step="0.5" placeholder="Leave blank if not used"></div>
+<div class="field"><label for="duration">Duration (minutes, optional)</label><input id="duration" type="number" min="0" max="10000" step="1" placeholder="e.g. 25"></div>
+</div>
+<div class="field"><label for="notes">Notes (optional)</label><textarea id="notes" placeholder="How did the session go?"></textarea></div>
+<button class="primary" type="submit">Save workout</button>
+</form></div>
+<div class="panel"><h2>Workout history</h2><div class="field"><label for="historyFilter">Filter exercise</label><select id="historyFilter"><option value="">All exercises</option></select></div><div id="historyList" class="empty">Nothing logged yet.</div></div>
+</section>
+
+<section id="progress" class="hidden">
+<div class="panel"><h2>Exercise progress</h2><div class="field"><label for="progressExercise">Choose exercise</label><select id="progressExercise"><option value="">Log workouts to see progress</option></select></div><canvas id="chart" width="800" height="330" aria-label="Progress chart"></canvas><p class="muted small" id="chartCaption">Chart shows your logged weight or reps over time.</p></div>
+<div class="panel"><h2>Personal bests</h2><div id="allRecords" class="empty">Your best logged results will appear here.</div></div>
+</section>
+
+<section id="calendar" class="hidden">
+<div class="panel"><div class="entrytop"><h2>Training calendar</h2><div class="actions" style="margin:0"><button id="prevMonth" aria-label="Previous month">‹</button><button id="nextMonth" aria-label="Next month">›</button></div></div><h3 id="monthTitle"></h3><div class="daygrid" id="calendarGrid"></div><p class="muted small">Highlighted dates have at least one logged session.</p></div>
+<div class="panel"><h2>Monthly summary</h2><div id="monthSummary" class="muted">No sessions this month yet.</div></div>
+</section>
+
+<section id="routines" class="hidden">
+<div class="panel"><h2>Create a routine</h2><form id="routineForm"><div class="field"><label for="routineName">Routine name</label><input id="routineName" required placeholder="e.g. Full body A"></div><div class="field"><label for="routineExercises">Exercises (one per line)</label><textarea id="routineExercises" required placeholder="Squat&#10;Push-ups&#10;Row"></textarea></div><button class="primary" type="submit">Save routine</button></form></div>
+<div class="panel"><h2>Your routines</h2><div id="routineList" class="empty">No routines saved yet.</div></div>
+</section>
+
+<section id="data" class="hidden">
+<div class="panel"><h2>Your data stays on this device</h2><p class="muted">Workout logs and routines are stored in this browser on your phone. They are not uploaded to an account.</p><div class="actions"><button class="primary" id="exportBtn">Export backup (.json)</button><button id="importBtn">Import backup</button><input id="importFile" type="file" accept="application/json,.json" class="hidden"></div><p class="small muted">Export a backup regularly, especially before clearing browser data or changing phones.</p></div>
+<div class="panel"><h2>Privacy and reset</h2><p class="muted">Deleting browser/site data can erase your logs. Keep a backup if you want to preserve them.</p><button class="danger ghost" id="clearBtn">Delete all app data</button></div>
+<div class="panel"><h2>Install on your phone</h2><p class="muted">Open the app's secure hosted address once, then use your browser menu and choose <b>Add to Home Screen</b> or <b>Install app</b>. After the first load, the app shell works offline. Keep your data backed up separately.</p></div>
+</section>
+<footer>FitTrack Offline · Personal workout records · No account required</footer>
+</main>
+<script src="app.js"></script>
+</body></html>
